@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Free Indian financial calculators for loans, SIP, salary, GST, deposits and savings goals.">
+<link rel="manifest" href="manifest.json">
+<title>SmartMoney India</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#15231e;--muted:#64736c;--green:#147d55;--green2:#e5f4ec;--line:#e3eae5;--shadow:0 8px 28px rgba(19,48,35,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#10251f,#175a40);color:white;padding:26px 18px 30px}
+.wrap{max-width:960px;margin:auto} .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:#b8f0ce;color:#105638;display:grid;place-items:center;font-size:22px}
+.tag{color:#cce8d8;font-size:13px;margin:15px 0 4px}.hero{font-size:26px;font-weight:800;line-height:1.15;margin:4px 0 8px}.sub{color:#d7e9df;font-size:14px;max-width:600px;line-height:1.5}
+main{padding:20px 16px 48px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:13px 8px;text-align:left;cursor:pointer;color:var(--ink);font-weight:700;min-height:76px;box-shadow:0 2px 8px #173b2910}
+.tab span{display:block;font-size:22px;margin-bottom:5px}.tab small{font-size:12px;color:var(--muted);font-weight:600}.tab.active{border:2px solid var(--green);background:var(--green2);padding:12px 7px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 5px;font-size:21px}.hint{margin:0 0 20px;color:var(--muted);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+label{font-size:13px;font-weight:700;display:block;margin-bottom:7px}
+input,select{width:100%;padding:13px 12px;border:1px solid #d8e2db;border-radius:10px;font-size:16px;color:var(--ink);background:white;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #147d5518}
+.result{margin-top:20px;background:#102d23;color:white;border-radius:15px;padding:18px}
+.result .kicker{font-size:12px;color:#b9ddc9;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.big{font-size:30px;font-weight:800;margin:5px 0 14px;letter-spacing:-.5px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#ffffff13;border-radius:10px;padding:11px}.stat small{display:block;color:#c5dfd0;font-size:11px}.stat b{display:block;font-size:15px;margin-top:4px}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:15px 2px 0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 15px 28px}
+@media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}.fields{grid-template-columns:1fr}.hero{font-size:23px}.panel{padding:16px}.big{font-size:27px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><div class="logo">₹</div> SmartMoney India</div>
+<div class="tag">SIMPLE TOOLS FOR EVERYDAY MONEY DECISIONS</div>
+<div class="hero">Make your money decisions clearer.</div>
+<div class="sub">Free calculators for loans, investments, salary, tax and savings. No sign-up. Your calculations stay in this browser.</div>
+</div></header>
+<main class="wrap">
+<nav class="tabs" id="tabs" aria-label="Calculators">
+<button class="tab active" data-tool="emi"><span>🏠</span>EMI Calculator<small>Loan payments</small></button>
+<button class="tab" data-tool="sip"><span>📈</span>SIP Calculator<small>Investment estimate</small></button>
+<button class="tab" data-tool="salary"><span>💼</span>Salary Calculator<small>Take-home estimate</small></button>
+<button class="tab" data-tool="gst"><span>🧾</span>GST Calculator<small>Inclusive / exclusive</small></button>
+<button class="tab" data-tool="fd"><span>🏦</span>FD / RD Calculator<small>Deposit estimate</small></button>
+<button class="tab" data-tool="goal"><span>🎯</span>Savings Planner<small>Reach a goal</small></button>
+</nav>
+<section class="panel" id="app" aria-live="polite"></section>
+<p class="note">These tools provide estimates, not financial, tax or investment advice. Actual lender terms, taxes, returns and compounding rules may differ. SIP and savings projections are not guaranteed.</p>
+</main>
+<footer>SmartMoney India · Free personal finance tools · No account required</footer>
+<script>
+const fmt=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);
+const num=id=>Math.max(0,Number(document.getElementById(id)?.value)||0);
+const field=(id,label,value,step='any',min='0')=>`<div><label for="${id}">${label}</label><input id="${id}" type="number" min="${min}" step="${step}" value="${value}"></div>`;
+const select=(id,label,opts)=>`<div><label for="${id}">${label}</label><select id="${id}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+const result=(title,main,stats)=>`<div class="result"><div class="kicker">${title}</div><div class="big">${main}</div><div class="stats">${stats.map(s=>`<div class="stat"><small>${s[0]}</small><b>${s[1]}</b></div>`).join('')}</div></div>`;
+const tools={
+emi:{title:'EMI Calculator',hint:'Estimate your monthly loan instalment.',fields:()=>field('principal','Loan amount (₹)',2500000,'1000')+field('rate','Annual interest rate (%)',8.5,'0.1')+field('years','Loan tenure (years)',20,'1'),
+calc:()=>{let p=num('principal'),r=num('rate')/1200,n=num('years')*12;let emi=r===0?(n?p/n:0):(n?p*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):0);let total=emi*n;return result('Estimated monthly EMI',fmt(emi),[['Total payment',fmt(total)],['Total interest',fmt(Math.max(0,total-p))],['Principal',fmt(p)],['Tenure',`${n} months`]])}},
+sip:{title:'SIP Calculator',hint:'Estimate the future value of monthly investments. Returns are not guaranteed.',fields:()=>field('monthly','Monthly investment (₹)',5000,'100')+field('rate','Expected annual return (%)',12,'0.1')+field('years','Investment period (years)',10,'1'),
+calc:()=>{let m=num('monthly'),i=Math.pow(1+num('rate')/100,1/12)-1,n=num('years')*12;let fv=i===0?m*n:m*((Math.pow(1+i,n)-1)/i)*(1+i);let invested=m*n;return result('Estimated future value',fmt(fv),[['Amount invested',fmt(invested)],['Estimated gains',fmt(Math.max(0,fv-invested))],['Monthly SIP',fmt(m)],['Months',String(n)]])}},
+salary:{title:'Salary Calculator',hint:'A simple monthly salary breakdown. This is not a statutory tax calculator.',fields:()=>field('ctc','Annual CTC (₹)',900000,'1000')+field('deduct','Estimated monthly deductions (₹)',3000,'100')+field('bonus','Annual variable pay included in CTC (₹)',0,'1000'),
+calc:()=>{let c=num('ctc'),d=num('deduct'),b=num('bonus');let monthly=Math.max(0,(c-b)/12-d);return result('Estimated monthly take-home',fmt(monthly),[['Annual fixed component',fmt(Math.max(0,c-b))],['Monthly before deductions',fmt(Math.max(0,(c-b)/12))],['Monthly deductions entered',fmt(d)],['Annual variable pay',fmt(b)]])}},
+gst:{title:'GST Calculator',hint:'Calculate GST on a value or extract GST from an inclusive price.',fields:()=>field('amount','Amount (₹)',1000,'0.01')+select('gstRate','GST rate',[['5','5%'],['12','12%'],['18','18%'],['28','28%']])+select('mode','Amount type',[['exclusive','GST to be added'],['inclusive','GST already included']]),
+calc:()=>{let a=num('amount'),r=num('gstRate')/100,inc=document.getElementById('mode').value==='inclusive';let base=inc?a/(1+r):a,tax=inc?a-base:a*r,total=inc?a:a+tax;return result('Total amount',fmt(total),[['Taxable value',fmt(base)],['GST amount',fmt(tax)],['CGST (illustrative)',fmt(tax/2)],['SGST (illustrative)',fmt(tax/2)]])}},
+fd:{title:'FD / RD Calculator',hint:'Estimate deposit maturity using annual compounding for FD or monthly contributions for RD.',fields:()=>select('kind','Deposit type',[['fd','Fixed Deposit (FD)'],['rd','Recurring Deposit (RD)']])+field('deposit','Deposit amount / monthly instalment (₹)',5000,'100')+field('rate','Annual interest rate (%)',7,'0.1')+field('years','Tenure (years)',5,'1'),
+calc:()=>{let a=num('deposit'),r=num('rate')/100,y=num('years'),n=Math.max(0,Math.round(y*12));let rd=document.getElementById('kind').value==='rd';let invested=rd?a*n:a;let maturity=rd?Array.from({length:n},(_,k)=>a*Math.pow(1+r/4,(n-k)/3)).reduce((x,v)=>x+v,0):a*Math.pow(1+r,y);return result('Estimated maturity value',fmt(maturity),[['Total deposits',fmt(invested)],['Estimated interest',fmt(Math.max(0,maturity-invested))],['Annual rate',`${num('rate')}%`],['Tenure',`${y} years`]])}},
+goal:{title:'Savings Goal Planner',hint:'Estimate how much to save every month to reach a target amount. Assumes a constant monthly return.',fields:()=>field('target','Savings target (₹)',500000,'1000')+field('rate','Expected annual return (%)',6,'0.1')+field('years','Time available (years)',3,'1')+field('current','Current savings (₹)',50000,'1000'),
+calc:()=>{let target=num('target'),current=num('current'),r=Math.pow(1+num('rate')/100,1/12)-1,n=num('years')*12;let need=Math.max(0,target-current*Math.pow(1+r,n));let monthly=r===0?(n?need/n:0):(n?need*r/(Math.pow(1+r,n)-1):0);return result('Suggested monthly saving',fmt(monthly),[['Target amount',fmt(target)],['Current savings',fmt(current)],['Months available',String(n)],['Projected current savings',fmt(current*Math.pow(1+r,n))]])}}
+};
+function render(tool){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool));let t=tools[tool];document.getElementById('app').innerHTML=`<h2>${t.title}</h2><p class="hint">${t.hint}</p><div class="fields">${t.fields()}</div><div id="output">${t.calc()}</div>`;document.getElementById('app').addEventListener('input',update);document.getElementById('app').addEventListener('change',update);function update(){document.getElementById('output').innerHTML=t.calc()}}
+document.getElementById('tabs').addEventListener('click',e=>{let b=e.target.closest('button[data-tool]');if(b)render(b.dataset.tool)});render('emi');
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
